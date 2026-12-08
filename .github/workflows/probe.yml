@@ -11,7 +11,7 @@ on:
     - cron: "17 0 * * *"
     - cron: "17 1 * * *"
     - cron: "17 2 * * *"
-    - cron: "17 3 * * *"
+    # DRY RUN ONLY: "17 3 * * *" left out on purpose, so the ledger must show 03:17 as MISSING. Put it back before Day 0.
     - cron: "17 4 * * *"
     - cron: "17 5 * * *"
     - cron: "17 6 * * *"
