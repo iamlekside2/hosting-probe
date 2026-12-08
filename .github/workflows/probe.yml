@@ -1,7 +1,7 @@
-# INERT HERE. GitHub only runs workflows from a repository's own top-level .github/workflows, and
-# this folder is not a repository root. It becomes live only when this folder is the root of the
-# separate public probe repo, which is created at CP3 with approval. Nothing here is secret: URLs come
-# from Actions secrets/variables, which GitHub masks.
+# Live only at the root of the public hosting-probe repo; inert inside ostechs-video/probe, which is
+# not a repository root. Nothing here is secret: URLs come from Actions secrets/variables, which
+# GitHub masks. Edited 8 Dec 23:30 UTC so GitHub re-reads the schedule (no scheduled run had fired
+# since the repo was created at 13:58 UTC).
 name: hourly-probe
 
 on:
