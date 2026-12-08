@@ -1,0 +1,36 @@
+{
+  "_note": "No secrets here. Every URL comes from the environment variable named. phase: dryrun (Stage 3, 48 h, own folder) or experiment (Day 0 to Day 30). Times are UTC and are set at CP3/Day 0, not before.",
+  "phase": "dryrun",
+  "dryrun": { "start_utc": null, "days": 2 },
+  "experiment": { "day0_utc": null, "days": 30 },
+
+  "app_db": { "env": "APP_DB_URL", "tls": "require" },
+
+  "apps": [
+    { "id": "render",          "group": "A", "provider": "render",     "mode": "active", "base_url_env": "TARGET_RENDER_URL" },
+    { "id": "railway",         "group": "A", "provider": "railway",    "mode": "active", "base_url_env": "TARGET_RAILWAY_URL" },
+    { "id": "back4app",        "group": "A", "provider": "back4app",   "mode": "active", "base_url_env": "TARGET_BACK4APP_URL", "enabled": false,
+      "_note": "NOT TESTED unless blocker B10 is resolved (no root Dockerfile). Has no idle copy." },
+    { "id": "vercel",          "group": "B", "provider": "vercel",     "mode": "active", "base_url_env": "TARGET_VERCEL_URL" },
+    { "id": "aws-lambda",      "group": "B", "provider": "aws-lambda", "mode": "active", "base_url_env": "TARGET_LAMBDA_URL" },
+    { "id": "cloudflare",      "group": "B", "provider": "cloudflare", "mode": "active", "base_url_env": "TARGET_CLOUDFLARE_URL",
+      "routes": ["/health", "/health", "/", "/db"] },
+
+    { "id": "render-idle",     "group": "A", "provider": "render",     "mode": "idle", "base_url_env": "IDLE_RENDER_URL" },
+    { "id": "railway-idle",    "group": "A", "provider": "railway",    "mode": "idle", "base_url_env": "IDLE_RAILWAY_URL" },
+    { "id": "vercel-idle",     "group": "B", "provider": "vercel",     "mode": "idle", "base_url_env": "IDLE_VERCEL_URL" },
+    { "id": "cloudflare-idle", "group": "B", "provider": "cloudflare", "mode": "idle", "base_url_env": "IDLE_CLOUDFLARE_URL" },
+    { "id": "aws-lambda-idle", "group": "B", "provider": "aws-lambda", "mode": "idle", "base_url_env": "IDLE_LAMBDA_URL" }
+  ],
+
+  "databases": [
+    { "id": "neon-active",      "mode": "active", "env": "DB_NEON_ACTIVE_URL",     "connection_path": "direct",         "tls": "require" },
+    { "id": "supabase-active",  "mode": "active", "env": "DB_SUPABASE_ACTIVE_URL", "connection_path": "session_pooler", "tls": "require" },
+    { "id": "render-postgres",  "mode": "active", "env": "DB_RENDER_PG_URL",       "connection_path": "direct",         "tls": "require" },
+    { "id": "prisma-active",    "mode": "active", "env": "DB_PRISMA_ACTIVE_URL",   "connection_path": "direct",         "tls": "require" },
+
+    { "id": "neon-idle",        "mode": "idle",   "env": "DB_NEON_IDLE_URL",       "connection_path": "direct",         "tls": "require" },
+    { "id": "supabase-idle",    "mode": "idle",   "env": "DB_SUPABASE_IDLE_URL",   "connection_path": "session_pooler", "tls": "require" },
+    { "id": "prisma-idle",      "mode": "idle",   "env": "DB_PRISMA_IDLE_URL",     "connection_path": "direct",         "tls": "require" }
+  ]
+}

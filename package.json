@@ -1,0 +1,18 @@
+{
+  "name": "hosting-probe",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Hourly probe for the OS Techs free-hosting experiment: slot ledger, app checks and the database protocol.",
+  "type": "module",
+  "scripts": {
+    "probe": "node run.mjs",
+    "test": "node --test --test-concurrency=1"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "pg": "^8.23.1"
+  }
+}

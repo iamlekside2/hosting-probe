@@ -1,0 +1,95 @@
+# INERT HERE. GitHub only runs workflows from a repository's own top-level .github/workflows, and
+# this folder is not a repository root. It becomes live only when this folder is the root of the
+# separate public probe repo, which is created at CP3 with approval. Nothing here is secret: URLs come
+# from Actions secrets/variables, which GitHub masks.
+name: hourly-probe
+
+on:
+  schedule:
+    # 24 entries, one per UTC hour at :17. Each run carries github.event.schedule, the exact string
+    # that fired it, so the probe credits the run to the slot that string names (plan section 6).
+    - cron: "17 0 * * *"
+    - cron: "17 1 * * *"
+    - cron: "17 2 * * *"
+    - cron: "17 3 * * *"
+    - cron: "17 4 * * *"
+    - cron: "17 5 * * *"
+    - cron: "17 6 * * *"
+    - cron: "17 7 * * *"
+    - cron: "17 8 * * *"
+    - cron: "17 9 * * *"
+    - cron: "17 10 * * *"
+    - cron: "17 11 * * *"
+    - cron: "17 12 * * *"
+    - cron: "17 13 * * *"
+    - cron: "17 14 * * *"
+    - cron: "17 15 * * *"
+    - cron: "17 16 * * *"
+    - cron: "17 17 * * *"
+    - cron: "17 18 * * *"
+    - cron: "17 19 * * *"
+    - cron: "17 20 * * *"
+    - cron: "17 21 * * *"
+    - cron: "17 22 * * *"
+    - cron: "17 23 * * *"
+  workflow_dispatch:
+    inputs:
+      run_type:
+        description: "recovery (diagnosis) or test. Neither is ever credited to a slot."
+        type: choice
+        options: [recovery, test]
+        default: test
+
+# One run at a time, so two runs never write the logs at once. Note: GitHub keeps at most one
+# PENDING run per group and cancels an older pending one; a cancelled run shows up as a MISSING slot.
+concurrency:
+  group: hourly-probe
+  cancel-in-progress: false
+
+permissions:
+  contents: write   # commit the CSV logs back
+  actions: read     # read this run's created_at / run_started_at
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: npm ci
+      - name: Probe
+        run: node run.mjs
+        env:
+          PROBE_RUN_TYPE: ${{ github.event_name == 'schedule' && 'scheduled' || inputs.run_type }}
+          PROBE_SCHEDULE: ${{ github.event.schedule }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          APP_DB_URL: ${{ secrets.APP_DB_URL }}
+          DB_NEON_ACTIVE_URL: ${{ secrets.DB_NEON_ACTIVE_URL }}
+          DB_SUPABASE_ACTIVE_URL: ${{ secrets.DB_SUPABASE_ACTIVE_URL }}
+          DB_RENDER_PG_URL: ${{ secrets.DB_RENDER_PG_URL }}
+          DB_PRISMA_ACTIVE_URL: ${{ secrets.DB_PRISMA_ACTIVE_URL }}
+          TARGET_RENDER_URL: ${{ vars.TARGET_RENDER_URL }}
+          TARGET_RAILWAY_URL: ${{ vars.TARGET_RAILWAY_URL }}
+          TARGET_BACK4APP_URL: ${{ vars.TARGET_BACK4APP_URL }}
+          TARGET_VERCEL_URL: ${{ vars.TARGET_VERCEL_URL }}
+          TARGET_LAMBDA_URL: ${{ vars.TARGET_LAMBDA_URL }}
+          TARGET_CLOUDFLARE_URL: ${{ vars.TARGET_CLOUDFLARE_URL }}
+      - name: Commit the logs
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          git commit -m "probe run ${{ github.run_id }}.${{ github.run_attempt }}" || exit 0
+          for i in 1 2 3; do git pull --rebase && git push && exit 0; sleep 5; done
+          exit 1
+      - name: Back up the logs as an artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: probe-data-${{ github.run_id }}-${{ github.run_attempt }}
+          path: data/
+          retention-days: 90
