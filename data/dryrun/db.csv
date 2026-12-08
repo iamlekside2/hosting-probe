@@ -1,0 +1,9 @@
+run_id,run_attempt,run_type,slot,assignment,at,db,mode,step,connection_path,idle_s,idle_tag,connect_ms,insert_ms,count_ms,select1_ms,rows,rows_expected,rows_match,reused,tls_used,outcome,error_class
+48080561186,1,test,,UNASSIGNED,2026-12-08T14:22:15.704Z,app-db,warmup,warmup,direct,,,1127.8,,,84.3,,,,,true,ok,
+48080561186,1,test,,UNASSIGNED,2026-12-08T14:22:16.999Z,neon-active,hourly,1_first_connect,direct,,unknown,527.4,,,,,,,,true,ok,
+48080561186,1,test,,UNASSIGNED,2026-12-08T14:22:17.527Z,neon-active,hourly,2_first_queries,direct,,,,96,87.1,,9,1,no,false,,ok,
+48080561186,1,test,,UNASSIGNED,2026-12-08T14:22:17.710Z,neon-active,hourly,3_reuse_queries,direct,,,,86.7,87.5,,10,2,no,true,,ok,
+48080561186,1,test,,UNASSIGNED,2026-12-08T14:22:17.970Z,neon-active,hourly,4_new_connection,direct,,,541.1,,,88.5,,,,false,true,ok,
+48080561186,1,test,,UNASSIGNED,2026-12-08T14:22:18.688Z,supabase-active,hourly,1_first_connect,,,,,,,,,,,,,not_configured,
+48080561186,1,test,,UNASSIGNED,2026-12-08T14:22:18.688Z,render-postgres,hourly,1_first_connect,,,,,,,,,,,,,not_configured,
+48080561186,1,test,,UNASSIGNED,2026-12-08T14:22:18.688Z,prisma-active,hourly,1_first_connect,,,,,,,,,,,,,not_configured,
