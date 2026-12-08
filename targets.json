@@ -8,7 +8,8 @@
 
   "apps": [
     { "id": "render",          "group": "A", "provider": "render",     "mode": "active", "base_url_env": "TARGET_RENDER_URL" },
-    { "id": "railway",         "group": "A", "provider": "railway",    "mode": "active", "base_url_env": "TARGET_RAILWAY_URL" },
+    { "id": "railway",         "group": "A", "provider": "railway",    "mode": "active", "base_url_env": "TARGET_RAILWAY_URL", "enabled": false,
+      "_note": "Dropped at CP2 (8 Dec 2026): the trial ends before Day 0 and staying needs a card. NOT TESTED." },
     { "id": "back4app",        "group": "A", "provider": "back4app",   "mode": "active", "base_url_env": "TARGET_BACK4APP_URL", "enabled": false,
       "_note": "NOT TESTED unless blocker B10 is resolved (no root Dockerfile). Has no idle copy." },
     { "id": "vercel",          "group": "B", "provider": "vercel",     "mode": "active", "base_url_env": "TARGET_VERCEL_URL" },
@@ -17,7 +18,7 @@
       "routes": ["/health", "/health", "/", "/db"] },
 
     { "id": "render-idle",     "group": "A", "provider": "render",     "mode": "idle", "base_url_env": "IDLE_RENDER_URL" },
-    { "id": "railway-idle",    "group": "A", "provider": "railway",    "mode": "idle", "base_url_env": "IDLE_RAILWAY_URL" },
+    { "id": "railway-idle",    "group": "A", "provider": "railway",    "mode": "idle", "base_url_env": "IDLE_RAILWAY_URL", "enabled": false },
     { "id": "vercel-idle",     "group": "B", "provider": "vercel",     "mode": "idle", "base_url_env": "IDLE_VERCEL_URL" },
     { "id": "cloudflare-idle", "group": "B", "provider": "cloudflare", "mode": "idle", "base_url_env": "IDLE_CLOUDFLARE_URL" },
     { "id": "aws-lambda-idle", "group": "B", "provider": "aws-lambda", "mode": "idle", "base_url_env": "IDLE_LAMBDA_URL" }
