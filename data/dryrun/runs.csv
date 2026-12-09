@@ -2,3 +2,4 @@ run_id,run_attempt,trigger,run_type,phase,location,schedule_string,created_at,ru
 48080561186,1,workflow_dispatch,test,dryrun,github-us,,2026-12-08T14:22:04Z,2026-12-08T14:22:04Z,2026-12-08T14:22:15.353Z,,UNASSIGNED,not_scheduled:test,,0,cloudflare vercel aws-lambda render,1.0.0
 48081348186,1,workflow_dispatch,test,dryrun,github-us,,2026-12-08T14:26:04Z,2026-12-08T14:26:04Z,2026-12-08T14:26:12.462Z,,UNASSIGNED,not_scheduled:test,,0,vercel render cloudflare aws-lambda,1.0.0
 48199330965,1,schedule,scheduled,dryrun,github-us,17 14 * * *,2026-12-09T00:48:41Z,2026-12-09T00:48:41Z,2026-12-09T00:48:48.260Z,2026-12-08T14:17:00.000Z,LATE,,37901,0,vercel render aws-lambda cloudflare,1.0.0
+48204052233,1,schedule,scheduled,dryrun,github-us,17 15 * * *,2026-12-09T01:20:53Z,2026-12-09T01:20:53Z,2026-12-09T01:21:00.277Z,2026-12-08T15:17:00.000Z,LATE,,36233,0,aws-lambda cloudflare render vercel,1.0.0
