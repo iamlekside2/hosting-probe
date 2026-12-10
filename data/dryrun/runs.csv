@@ -1,2 +1,3 @@
 run_id,run_attempt,trigger,run_type,phase,location,schedule_string,created_at,run_started_at,runner_start,intended_slot,assignment,reason,delay_s,queue_s,target_order,probe_version,clock_fired_at
 48590968469,1,clock,scheduled,dryrun,github-us,17 16 * * *,2026-12-10T16:18:01Z,2026-12-10T16:18:01Z,2026-12-10T16:18:11.175Z,2026-12-10T16:17:00.000Z,ON_TIME,,61,0,render vercel aws-lambda cloudflare,1.1.0,2026-12-10T16:18:00.181Z
+48602141362,1,clock,scheduled,dryrun,github-us,17 17 * * *,2026-12-10T17:18:01Z,2026-12-10T17:18:01Z,2026-12-10T17:18:18.270Z,2026-12-10T17:17:00.000Z,ON_TIME,,61,0,vercel render cloudflare aws-lambda,1.1.0,2026-12-10T17:18:00.159Z
