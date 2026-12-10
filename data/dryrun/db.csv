@@ -1,0 +1,9 @@
+run_id,run_attempt,run_type,slot,assignment,at,db,mode,step,connection_path,idle_s,idle_tag,connect_ms,insert_ms,count_ms,select1_ms,rows,rows_expected,rows_match,reused,tls_used,outcome,error_class
+48590968469,1,scheduled,2026-12-10T16:17:00.000Z,ON_TIME,2026-12-10T16:18:11.605Z,app-db,warmup,warmup,direct,,,1379.5,,,130.1,,,,,true,ok,
+48590968469,1,scheduled,2026-12-10T16:17:00.000Z,ON_TIME,2026-12-10T16:18:13.242Z,neon-active,hourly,1_first_connect,direct,,unknown,1482.8,,,,,,,,true,ok,
+48590968469,1,scheduled,2026-12-10T16:17:00.000Z,ON_TIME,2026-12-10T16:18:14.725Z,neon-active,hourly,2_first_queries,direct,,,,154.6,134.1,,71,1,no,false,,ok,
+48590968469,1,scheduled,2026-12-10T16:17:00.000Z,ON_TIME,2026-12-10T16:18:15.014Z,neon-active,hourly,3_reuse_queries,direct,,,,131.9,131,,72,2,no,true,,ok,
+48590968469,1,scheduled,2026-12-10T16:17:00.000Z,ON_TIME,2026-12-10T16:18:15.407Z,neon-active,hourly,4_new_connection,direct,,,804.7,,,131.5,,,,false,true,ok,
+48590968469,1,scheduled,2026-12-10T16:17:00.000Z,ON_TIME,2026-12-10T16:18:16.475Z,supabase-active,hourly,1_first_connect,,,,,,,,,,,,,not_configured,
+48590968469,1,scheduled,2026-12-10T16:17:00.000Z,ON_TIME,2026-12-10T16:18:16.475Z,render-postgres,hourly,1_first_connect,,,,,,,,,,,,,not_configured,
+48590968469,1,scheduled,2026-12-10T16:17:00.000Z,ON_TIME,2026-12-10T16:18:16.475Z,prisma-active,hourly,1_first_connect,,,,,,,,,,,,,not_configured,
