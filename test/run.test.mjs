@@ -6,7 +6,7 @@ import http from "node:http";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { main } from "../run.mjs";
+import { main, allDbHistory } from "../run.mjs";
 import { readCsv } from "../lib/csv.mjs";
 
 const url = process.env.TEST_DATABASE_URL;
@@ -190,4 +190,21 @@ test("a run that is not a schedule event can never be scheduled; Lagos and idle 
   assert.equal(idleDb.idle[0].step, "day0_create_insert");
   const rows = readCsv(path.join(tmp, "data", "test", "idle.csv"));
   assert.deepEqual(rows.map((r) => r.kind), ["app", "db"]);
+});
+
+test("row counts and idle time read db.csv from every data folder (the table outlives a folder)", async () => {
+  const { countPriorInserts, idleSeconds } = await import("../lib/db-protocol.mjs");
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), "probe-hist-"));
+  const head = "at,db,step,outcome\n";
+  fs.mkdirSync(path.join(base, "dryrun-1-github-schedule"));
+  fs.writeFileSync(path.join(base, "dryrun-1-github-schedule", "db.csv"), head + "2026-12-09T10:18:00Z,neon-active,2_first_queries,ok\n2026-12-09T10:18:01Z,neon-active,3_reuse_queries,ok\n");
+  fs.mkdirSync(path.join(base, "dryrun"));
+  fs.writeFileSync(path.join(base, "dryrun", "db.csv"), head + "2026-12-10T16:18:00Z,neon-active,2_first_queries,ok\n");
+  fs.mkdirSync(path.join(base, "lagos"));
+  const rows = allDbHistory(base);
+  assert.equal(rows.length, 3);
+  assert.equal(countPriorInserts(rows, "neon-active"), 3);
+  assert.equal(idleSeconds(rows, "neon-active", "2026-12-10T17:18:00Z"), 3600);
+  assert.deepEqual(allDbHistory(path.join(base, "missing")), []);
+  fs.rmSync(base, { recursive: true, force: true });
 });

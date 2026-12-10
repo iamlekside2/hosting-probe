@@ -95,6 +95,19 @@ export function dataDirFor(config, runType, baseDir) {
   return baseDir;
 }
 
+/**
+ * Every db.csv row we have logged, from the data folder and each folder under it.
+ * The databases keep their rows across phases (dry runs, tests, the experiment), so the
+ * expected row count and the idle time come from all of them, not just this run's folder.
+ */
+export function allDbHistory(baseDir) {
+  const files = [path.join(baseDir, "db.csv")];
+  if (fs.existsSync(baseDir)) {
+    for (const e of fs.readdirSync(baseDir, { withFileTypes: true })) if (e.isDirectory()) files.push(path.join(baseDir, e.name, "db.csv"));
+  }
+  return files.flatMap((f) => readCsv(f)).sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0));
+}
+
 function ledgerWindow(config) {
   if (config.phase === "dryrun") return config.dryrun?.start_utc ? [config.dryrun.start_utc, config.dryrun.days ?? 2] : null;
   return config.experiment?.day0_utc ? [config.experiment.day0_utc, config.experiment.days ?? 30] : null;
@@ -224,7 +237,7 @@ export async function main({
   log(`run ${run.run_id} type=${run.run_type} assignment=${run.assignment}${run.intended_slot ? ` slot=${run.intended_slot}` : ""}`);
 
   // ---- 1. app-db warm-up, then 2. database checks (not from Lagos) ----------------------------
-  const dbHistory = readCsv(files.db);
+  const dbHistory = allDbHistory(dataDir);
   const dbRows = [];
   if (runType !== "lagos") {
     const appDb = config.app_db;
