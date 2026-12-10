@@ -1,37 +1,14 @@
 # Live only at the root of the public hosting-probe repo; inert inside ostechs-video/probe, which is
 # not a repository root. Nothing here is secret: URLs come from Actions secrets/variables, which
-# GitHub masks. Edited 8 Dec 23:30 UTC so GitHub re-reads the schedule (no scheduled run had fired
-# since the repo was created at 13:58 UTC).
+# GitHub masks.
+#
+# The hourly runs come from the clock (clock/ in this repo): a Cloudflare Worker cron that fires at
+# :17 UTC and dispatches this workflow with clock_schedule = the hour's string, e.g. "17 5 * * *".
+# GitHub's own schedule was removed on 10 Dec 2026: in the first dry run it ran every entry 8 to 15
+# hours late. The 03:17 skip for the dry run now lives in the Worker (SKIP_HOURS).
 name: hourly-probe
 
 on:
-  schedule:
-    # 24 entries, one per UTC hour at :17. Each run carries github.event.schedule, the exact string
-    # that fired it, so the probe credits the run to the slot that string names (plan section 6).
-    - cron: "17 0 * * *"
-    - cron: "17 1 * * *"
-    - cron: "17 2 * * *"
-    # DRY RUN ONLY: "17 3 * * *" left out on purpose, so the ledger must show 03:17 as MISSING. Put it back before Day 0.
-    - cron: "17 4 * * *"
-    - cron: "17 5 * * *"
-    - cron: "17 6 * * *"
-    - cron: "17 7 * * *"
-    - cron: "17 8 * * *"
-    - cron: "17 9 * * *"
-    - cron: "17 10 * * *"
-    - cron: "17 11 * * *"
-    - cron: "17 12 * * *"
-    - cron: "17 13 * * *"
-    - cron: "17 14 * * *"
-    - cron: "17 15 * * *"
-    - cron: "17 16 * * *"
-    - cron: "17 17 * * *"
-    - cron: "17 18 * * *"
-    - cron: "17 19 * * *"
-    - cron: "17 20 * * *"
-    - cron: "17 21 * * *"
-    - cron: "17 22 * * *"
-    - cron: "17 23 * * *"
   workflow_dispatch:
     inputs:
       run_type:
@@ -39,6 +16,14 @@ on:
         type: choice
         options: [recovery, test]
         default: test
+      clock_schedule:
+        description: "Set only by the clock Worker. Leave empty."
+        type: string
+        default: ""
+      clock_fired_at:
+        description: "Set only by the clock Worker. Leave empty."
+        type: string
+        default: ""
 
 # One run at a time, so two runs never write the logs at once. Note: GitHub keeps at most one
 # PENDING run per group and cancels an older pending one; a cancelled run shows up as a MISSING slot.
@@ -52,6 +37,8 @@ permissions:
 
 jobs:
   probe:
+    # Old GitHub schedule events still queued when the schedule was removed must not run.
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 55
     steps:
@@ -63,8 +50,10 @@ jobs:
       - name: Probe
         run: node run.mjs
         env:
-          PROBE_RUN_TYPE: ${{ github.event_name == 'schedule' && 'scheduled' || inputs.run_type }}
-          PROBE_SCHEDULE: ${{ github.event.schedule }}
+          PROBE_RUN_TYPE: ${{ inputs.clock_schedule != '' && 'scheduled' || inputs.run_type }}
+          PROBE_CLOCK: ${{ inputs.clock_schedule != '' && '1' || '' }}
+          PROBE_SCHEDULE: ${{ inputs.clock_schedule }}
+          PROBE_CLOCK_FIRED_AT: ${{ inputs.clock_fired_at }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           APP_DB_URL: ${{ secrets.APP_DB_URL }}
           DB_NEON_ACTIVE_URL: ${{ secrets.DB_NEON_ACTIVE_URL }}

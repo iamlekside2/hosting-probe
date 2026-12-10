@@ -3,7 +3,7 @@
 // active app copy one at a time in a random, logged order. Appends to the CSV logs and rebuilds
 // slots.csv from runs.csv. Failures are data: the run exits 0 unless the probe itself breaks.
 //
-//   node run.mjs                         hourly check; run type from GitHub (schedule -> scheduled)
+//   node run.mjs                         hourly check; run type from GitHub (schedule or clock dispatch -> scheduled)
 //   node run.mjs --run-type recovery     manual diagnosis run, never credited
 //   node run.mjs --run-type test         test run, never credited
 //   node run.mjs --run-type lagos        the daily local check from Lagos (apps' /health only, own folder)
@@ -22,13 +22,13 @@ import { classifyRestart, restartCause, slowFirstNoRestart, median } from "./lib
 import { runDbProtocol, countPriorInserts, idleSeconds } from "./lib/db-protocol.mjs";
 import { timedGet } from "./lib/http-check.mjs";
 
-export const PROBE_VERSION = "1.0.0";
+export const PROBE_VERSION = "1.1.0";
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 
 export const RUN_COLUMNS = [
   "run_id", "run_attempt", "trigger", "run_type", "phase", "location", "schedule_string",
   "created_at", "run_started_at", "runner_start", "intended_slot", "assignment", "reason",
-  "delay_s", "queue_s", "target_order", "probe_version",
+  "delay_s", "queue_s", "target_order", "probe_version", "clock_fired_at",
 ];
 export const PROBE_COLUMNS = [
   "run_id", "run_attempt", "run_type", "location", "slot", "assignment", "seq", "target", "group",
@@ -169,21 +169,25 @@ export async function main({
   // ---- run identity -------------------------------------------------------------------------
   const runner_start = new Date().toISOString();
   const isSchedule = env.GITHUB_EVENT_NAME === "schedule";
-  let runType = args["run-type"] || env.PROBE_RUN_TYPE || (isSchedule ? "scheduled" : "test");
+  // The clock: a Cloudflare Worker cron dispatches the workflow each hour with the schedule string
+  // of the hour it fired for (GitHub's own schedule ran 8-15 h late in the first dry run).
+  const isClock = env.GITHUB_EVENT_NAME === "workflow_dispatch" && env.PROBE_CLOCK === "1" && !!env.PROBE_SCHEDULE;
+  const timed = isSchedule || isClock;
+  let runType = args["run-type"] || env.PROBE_RUN_TYPE || (timed ? "scheduled" : "test");
   if (!RUN_TYPES.has(runType)) throw new Error(`unknown run type: ${runType}`);
-  // Only a schedule event (or an explicit local simulation for tests) can be a scheduled run.
-  if (runType === "scheduled" && !isSchedule && env.PROBE_SIMULATE !== "1") runType = "test";
-  if (isSchedule) runType = "scheduled";
+  // Only a schedule event, a clock dispatch (or an explicit local simulation for tests) can be a scheduled run.
+  if (runType === "scheduled" && !timed && env.PROBE_SIMULATE !== "1") runType = "test";
+  if (timed) runType = "scheduled";
 
   const gh = env.PROBE_SIMULATE === "1" ? null : await githubRunTimes(env, fetchImpl);
   // A scheduled run's delay must come from GitHub's created_at, never from the runner clock.
-  if (isSchedule && !gh) throw new Error("scheduled run without GitHub's run record (GITHUB_TOKEN missing?)");
+  if (timed && !gh && env.PROBE_SIMULATE !== "1") throw new Error("scheduled run without GitHub's run record (GITHUB_TOKEN missing?)");
   const created_at = env.PROBE_CREATED_AT || gh?.created_at || runner_start;
   const run_started_at = env.PROBE_RUN_STARTED_AT || gh?.run_started_at || runner_start;
   const run = {
     run_id: env.GITHUB_RUN_ID || `local-${runner_start.replace(/[-:.TZ]/g, "")}-${crypto.randomBytes(3).toString("hex")}`,
     run_attempt: env.GITHUB_RUN_ATTEMPT || "1",
-    trigger: env.GITHUB_EVENT_NAME || "local",
+    trigger: isClock ? "clock" : env.GITHUB_EVENT_NAME || "local",
     run_type: runType,
     phase: config.phase ?? "experiment",
     location: runType === "lagos" ? "lagos" : env.GITHUB_ACTIONS === "true" ? "github-us" : "local",
@@ -192,6 +196,8 @@ export async function main({
     run_started_at,
     runner_start,
     probe_version: PROBE_VERSION,
+    // when the clock Worker fired (its own clock), so Cloudflare's lag and GitHub's lag can be told apart
+    clock_fired_at: isClock ? env.PROBE_CLOCK_FIRED_AT ?? "" : "",
   };
 
   const dir = dataDirFor(config, runType, dataDir);

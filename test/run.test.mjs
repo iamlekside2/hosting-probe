@@ -152,6 +152,26 @@ test("two scheduled runs, a duplicate, a recovery run, the ledger and the restar
   assert.ok(!all.includes("postgres://"));
 });
 
+test("a clock dispatch is a scheduled run; a dispatch without the clock flag is not", { skip: url ? false : "TEST_DATABASE_URL not set" }, async () => {
+  const clock = await run(envFor({
+    GITHUB_EVENT_NAME: "workflow_dispatch", PROBE_CLOCK: "1", PROBE_RUN_TYPE: "scheduled", PROBE_SCHEDULE: "17 15 * * *",
+    PROBE_CLOCK_FIRED_AT: "2027-01-11T15:17:02.000Z", PROBE_CREATED_AT: "2027-01-11T15:17:04.000Z", GITHUB_RUN_ID: "2001",
+  }));
+  assert.equal(clock.run.run_type, "scheduled");
+  assert.equal(clock.run.trigger, "clock");
+  assert.equal(clock.run.assignment, "ON_TIME");
+  assert.equal(clock.run.intended_slot, "2027-01-11T15:17:00.000Z");
+  const row = readCsv(path.join(tmp, "data", "runs.csv")).find((r) => r.run_id === "2001");
+  assert.equal(row.clock_fired_at, "2027-01-11T15:17:02.000Z");
+
+  // a hand-made dispatch asking for "scheduled" without the clock flag is only a test
+  const hand = await run({ ...envFor(), PROBE_SIMULATE: "", GITHUB_EVENT_NAME: "workflow_dispatch", PROBE_RUN_TYPE: "scheduled", PROBE_SCHEDULE: "17 16 * * *" });
+  assert.equal(hand.run.run_type, "test");
+  assert.equal(hand.run.assignment, "UNASSIGNED");
+  // a clock dispatch must have GitHub's run record for its delay
+  await assert.rejects(run({ ...envFor(), PROBE_SIMULATE: "", GITHUB_EVENT_NAME: "workflow_dispatch", PROBE_CLOCK: "1", PROBE_SCHEDULE: "17 16 * * *" }), /run record/);
+});
+
 test("a run that is not a schedule event can never be scheduled; Lagos and idle checks go elsewhere", { skip: url ? false : "TEST_DATABASE_URL not set" }, async () => {
   const fake = await run({ ...envFor(), PROBE_SIMULATE: "", PROBE_RUN_TYPE: "scheduled", PROBE_SCHEDULE: "17 13 * * *" });
   assert.equal(fake.run.run_type, "test");

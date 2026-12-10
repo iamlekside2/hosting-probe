@@ -1,7 +1,7 @@
 {
-  "_note": "No secrets here. Every URL comes from the environment variable named. phase: dryrun (Stage 3, 48 h, own folder) or experiment (Day 0 to Day 30). Times are UTC and are set at CP3/Day 0, not before.",
+  "_note": "No secrets here. Every URL comes from the environment variable named. phase: dryrun (Stage 3, 48 h, own folder) or experiment (Day 0 to Day 30). Times are UTC and are set at CP3/Day 0, not before. Dry run 1 (GitHub schedule, 8-10 Dec) is kept in data/dryrun-1-github-schedule; dry run 2 uses the clock Worker.",
   "phase": "dryrun",
-  "dryrun": { "start_utc": "2026-12-08T15:00:00Z", "days": 2 },
+  "dryrun": { "start_utc": null, "days": 2 },
   "experiment": { "day0_utc": null, "days": 30 },
 
   "app_db": { "env": "APP_DB_URL", "tls": "require" },

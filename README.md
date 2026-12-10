@@ -2,11 +2,15 @@
 
 The hourly probe for the OS Techs free-hosting experiment. It has a slot ledger, so a late, dropped or duplicate run can never count as a success.
 
-This folder becomes the root of its own public repository at CP3, and only with approval. Until then, `.github/workflows/probe.yml` is inert: GitHub only runs workflows from a repository's own top-level `.github/workflows`.
+This folder is the root of the public repository github.com/iamlekside2/hosting-probe (since CP3, 8 Dec 2026).
+
+## The clock
+
+The hourly runs are started by a Cloudflare Worker (`clock/`), not by GitHub's schedule. Its cron fires at :17 UTC every hour and dispatches `probe.yml` with `clock_schedule` set to that hour's string (for example `17 5 * * *`) and `clock_fired_at` set to when it fired. GitHub's own schedule was removed on 10 Dec 2026: in the first dry run it ran every entry 8 to 15 hours late (data in `data/dryrun-1-github-schedule`). The Worker's only secret is a fine-grained GitHub token for this repository with Actions read and write. `SKIP_HOURS` in `clock/wrangler.toml` holds the dry run's deliberate 03:17 skip and must be emptied before Day 0.
 
 ## What one run does
 
-1. **Run record.** It reads `github.event.schedule` and GitHub's own `created_at` and `run_started_at`. It works out the intended slot and the assignment (see below).
+1. **Run record.** It reads the clock's schedule string and GitHub's own `created_at` and `run_started_at`. It works out the intended slot and the assignment (see below).
 2. **App-db warm-up.** One `SELECT 1` to the shared app database. This is logged as app-db warm-up and belongs to no result.
 3. **Database checks.** Every active database gets the protocol in `lib/db-protocol.mjs` (plan section 7). Its pg version, Node version and runner are the same for all, with 30 s timeouts and TLS required.
 4. **App copies.** It checks them one at a time, in a random order that is logged. For each copy it sends:
@@ -30,7 +34,7 @@ The logic is in `lib/slots.mjs`, tested by T1–T12 and the boundaries in `test/
 - **UNASSIGNED:** a delay of 12 h or more, an empty or unknown string, or `created_at` before its slot. It is never credited.
 - **DUPLICATE:** a second credited run for the same slot. A re-run attempt of a credited run is one too.
 - **Recovery, test and Lagos runs:** these are recorded as UNASSIGNED, with `reason = not_scheduled:<type>`. They are never credited.
-- **Who can be "scheduled":** only a real `schedule` event can be a scheduled run. A run that claims to be scheduled without one becomes `test`.
+- **Who can be "scheduled":** only a clock dispatch (a `workflow_dispatch` with `clock_schedule` set, which sets `PROBE_CLOCK=1`) or a real `schedule` event can be a scheduled run. Its `trigger` is logged as `clock` or `schedule`. A run that claims to be scheduled without one becomes `test`. Anyone with write access to the repository could dispatch with `clock_schedule` by hand, so only the Worker should.
 - **Ledger states:** PENDING (under 12 h old with no run), ON_TIME, LATE, or MISSING (no credited run after 12 h). A slot still in the future is PENDING.
 
 ## Files
@@ -74,5 +78,5 @@ npm test                              # TEST_DATABASE_URL=<throwaway local db> a
 
 - **Dropped pending runs.** GitHub keeps at most one pending run per concurrency group. A pending run that a newer one replaces is cancelled, and its slot shows as MISSING.
 - **Lagos traffic is invisible here.** The Lagos check runs on a PC, so the hourly probe can't see those requests. The first hourly check after a Lagos check can overstate `idle_s` for the copies it touched.
-- **Unverified GitHub behaviour.** That `created_at` is never earlier than the scheduled time, and that 24 entries behave like `17 * * * *`, are both HYPOTHESIS until the dry run.
+- **GitHub's schedule is not fit for hourly slots.** In dry run 1 (8 to 10 Dec 2026) every entry ran, in order, but 8.4 to 15.2 hours late, so most slots fell past the 12-hour limit. That is why the clock exists. How fast GitHub starts a dispatched run is measured in dry run 2 (`created_at` minus `clock_fired_at`).
 - **Lambda labels need the logs.** They depend on CloudWatch logs being exported. A request with no REPORT line is `log_missing`, never "warm".

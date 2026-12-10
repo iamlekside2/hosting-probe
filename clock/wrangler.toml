@@ -1,0 +1,15 @@
+# The probe's clock (see src/index.js). Deploy: npx --yes wrangler@4.171.1 deploy
+# Then, once: npx --yes wrangler@4.171.1 secret put GITHUB_TOKEN   (you paste the token; it is hidden)
+name = "hosting-probe-clock"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = false     # no public URL; only the cron runs it
+
+[triggers]
+crons = ["17 * * * *"]  # UTC
+
+[vars]
+REPO = "iamlekside2/hosting-probe"
+WORKFLOW = "probe.yml"
+REF = "main"
+SKIP_HOURS = "3"        # DRY RUN ONLY: 03:17 must show as MISSING. Set to "" before Day 0.
