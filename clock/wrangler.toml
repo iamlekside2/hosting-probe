@@ -6,7 +6,8 @@ compatibility_date = "2026-12-01"
 workers_dev = false     # no public URL; only the cron runs it
 
 [triggers]
-crons = ["17 * * * *"]  # UTC
+# PAUSED 14 Dec 2026 until Day 0 (4 Jan 2027). To resume: crons = ["17 * * * *"], then deploy.
+crons = []              # UTC
 
 [vars]
 REPO = "iamlekside2/hosting-probe"
